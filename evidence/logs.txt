@@ -1,0 +1,22 @@
+CSC337 Lab Final, Q4: structured logging with a correlation ID
+Amar Abdur Rehman, FA23-BCS-141
+
+One request, sent with a chosen correlation id. The response returns the same id.
+
+$ curl -i -H "x-correlation-id: exam-FA23-BCS-141" http://localhost:4201/api/health
+HTTP/1.1 200 OK
+x-correlation-id: exam-FA23-BCS-141
+cache-control: no-store
+content-type: application/json
+{"status":"healthy","uptime":3,"timestamp":"2026-12-24T20:39:50.850Z","dependencies":{"api":"up"}}
+
+Next.js app (booking-web): 3 log lines for that request
+$ grep exam-FA23-BCS-141 web.log
+{"level":30,"time":"2026-12-24T20:39:50.813Z","service":"booking-web","correlationId":"exam-FA23-BCS-141","method":"GET","path":"/api/health","msg":"request received"}
+{"level":30,"time":"2026-12-24T20:39:50.850Z","service":"booking-web","correlationId":"exam-FA23-BCS-141","method":"GET","path":"/resources","status":200,"durationMs":32,"msg":"api call completed"}
+{"level":30,"time":"2026-12-24T20:39:50.851Z","service":"booking-web","correlationId":"exam-FA23-BCS-141","method":"GET","path":"/resources","status":200,"durationMs":33,"route":"/api/health","msg":"request completed"}
+
+Booking API (booking-api): the id is passed on, so its lines match too
+$ grep exam-FA23-BCS-141 api.log
+{"level":30,"time":"2026-12-24T20:39:50.838Z","service":"booking-api","correlationId":"exam-FA23-BCS-141","method":"GET","path":"/api/v1/resources","msg":"request received"}
+{"level":30,"time":"2026-12-24T20:39:50.842Z","service":"booking-api","correlationId":"exam-FA23-BCS-141","method":"GET","path":"/api/v1/resources","status":200,"durationMs":3,"msg":"request completed"}
