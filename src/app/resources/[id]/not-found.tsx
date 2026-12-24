@@ -4,6 +4,7 @@ import { Notice } from "@/components/Notice";
 export default function EventNotFound() {
   return (
     <Notice
+      code="404"
       title="404: no event with that ID"
       action={
         <Link href="/resources" className="btn btn-primary">

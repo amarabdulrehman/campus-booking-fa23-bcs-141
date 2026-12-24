@@ -15,6 +15,7 @@ export const booking: Booking = {
   id: "bkg_1",
   resourceId: "evt_205",
   resourceTitle: "Tech Talk: Real-Time Web",
+  category: "Talk",
   venue: "Auditorium A",
   startsAt: "2027-03-04T05:00:00.000Z",
   studentId: "usr_student1",

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { ArrowLeft, CalendarDays, Clock, MapPin, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { stubColor } from "@/features/resources/stub";
+import { EventArt } from "@/features/resources/EventArt";
+import { SeatMap } from "@/features/resources/SeatMap";
+import { tone } from "@/features/resources/tone";
 import { getResource, listResources } from "@/lib/api";
 import { ApiError } from "@/lib/api-error";
 import { formatDate, formatTime } from "@/lib/format";
@@ -40,53 +43,71 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ResourcePage({ params }: Props) {
   const resource = await loadResource((await params).id);
   if (!resource) notFound(); // responds 404 and renders ./not-found.tsx
-  const soldOut = resource.seatsAvailable === 0;
+  const { id, title, description, category, venue, startsAt, capacity, seatsAvailable } = resource;
+  const soldOut = seatsAvailable === 0;
 
   return (
-    <>
-      <Link href="/resources" className="link inline-flex min-h-11 items-center">
+    <div className="page">
+      <Link href="/resources" className="link inline-flex min-h-11 items-center gap-1.5">
+        <ArrowLeft aria-hidden className="size-4" />
         All events
       </Link>
-      <article className="ticket mt-3 max-md:block max-md:[mask:none] md:[--stub:17rem]">
-        <div className="p-6 sm:p-10">
-          <p className="text-muted font-medium">{resource.category}</p>
-          <h1 className="mt-1 text-4xl sm:text-5xl">{resource.title}</h1>
-          <p className="mt-5 max-w-prose text-lg">{resource.description}</p>
-          <dl className="border-line mt-8 grid gap-6 border-t pt-6 sm:grid-cols-3">
-            <Fact label="Date">
-              <time dateTime={resource.startsAt}>{formatDate(resource.startsAt)}</time>
-            </Fact>
-            <Fact label="Starts">{formatTime(resource.startsAt)}</Fact>
-            <Fact label="Venue">{resource.venue}</Fact>
-          </dl>
-        </div>
-        <div className={`ticket-stub p-6 max-md:border-t-2 max-md:border-l-0 ${soldOut ? "bg-line" : stubColor(resource.category)}`}>
-          {soldOut ? (
-            <p className="font-display text-3xl font-bold">No seats left</p>
-          ) : (
-            <p>
-              <span className="font-display block text-7xl leading-none font-bold">{resource.seatsAvailable}</span>
-              <span className="mt-2 block text-lg font-semibold">{resource.seatsAvailable === 1 ? "seat" : "seats"} left</span>
-              <span className="block">of {resource.capacity}</span>
-            </p>
-          )}
-          <Link
-            href={soldOut ? "/resources" : `/dashboard?event=${resource.id}`}
-            className="btn bg-ink mt-6 w-full max-w-60 text-white hover:bg-black"
+      <article className="ticket-shadow mt-3">
+        <div className="ticket max-lg:block max-lg:[mask:none] lg:[--stub:22rem]">
+          <div>
+            <EventArt category={category} seed={id} className="h-44 sm:h-64" />
+            <div className="p-6 sm:p-10">
+              <Link href={`/resources?q=${category}`} className="link">
+                {category}
+              </Link>
+              <h1 className="mt-2 text-4xl leading-[1.02] tracking-[-0.03em] sm:text-6xl">{title}</h1>
+              <p className="mt-5 max-w-prose text-lg sm:text-xl">{description}</p>
+              <dl className="border-line mt-8 grid gap-6 border-t pt-7 sm:grid-cols-3">
+                <Fact label="Date" Icon={CalendarDays}>
+                  <time dateTime={startsAt}>{formatDate(startsAt)}</time>
+                </Fact>
+                <Fact label="Starts" Icon={Clock}>
+                  {formatTime(startsAt)}
+                </Fact>
+                <Fact label="Venue" Icon={MapPin}>
+                  {venue}
+                </Fact>
+              </dl>
+            </div>
+          </div>
+          <div
+            className={`${soldOut ? "tone-spent" : tone(category)} flex flex-col items-center justify-center gap-7 border-dashed border-(--tone-ink)/45 bg-(--tone) p-6 text-center text-(--tone-ink) max-lg:border-t-2 sm:p-8 lg:border-l-2`}
           >
-            {soldOut ? "Find another event" : "Reserve seats"}
-          </Link>
+            <SeatMap capacity={capacity} available={seatsAvailable} className="w-full max-w-72 [--seat-free:var(--tone-light)]" />
+            {soldOut ? (
+              <p className="font-display text-4xl font-bold">No seats left</p>
+            ) : (
+              <p className="flex items-center gap-4 text-left">
+                <span className="font-display text-8xl leading-[0.8] font-bold tracking-[-0.04em]">{seatsAvailable}</span>
+                <span className="leading-tight">
+                  <span className="block text-xl font-bold">{seatsAvailable === 1 ? "seat" : "seats"} left</span>
+                  <span className="block font-medium">of {capacity}</span>
+                </span>
+              </p>
+            )}
+            <Link href={soldOut ? "/resources" : `/dashboard?event=${id}`} className="btn min-h-13 w-full max-w-72 bg-(--tone-ink) text-base text-white hover:bg-black">
+              {soldOut ? "Find another event" : "Reserve seats"}
+            </Link>
+          </div>
         </div>
       </article>
-    </>
+    </div>
   );
 }
 
-function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+function Fact({ label, Icon, children }: { label: string; Icon: LucideIcon; children: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-muted text-sm">{label}</dt>
-      <dd className="mt-0.5 font-semibold">{children}</dd>
+      <dt className="text-muted flex items-center gap-1.5">
+        <Icon aria-hidden className="size-4" />
+        {label}
+      </dt>
+      <dd className="mt-1 text-lg leading-snug font-semibold">{children}</dd>
     </div>
   );
 }

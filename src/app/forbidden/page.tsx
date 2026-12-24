@@ -7,6 +7,7 @@ export const metadata: Metadata = { title: "Staff only" };
 export default function ForbiddenPage() {
   return (
     <Notice
+      code="403"
       title="403: this page is for staff"
       action={
         <>

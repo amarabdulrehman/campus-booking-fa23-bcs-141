@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function signIn(page: Page, username: string) {
   await page.getByLabel("Username").fill(username);
-  await page.getByLabel("Password").fill("pass1234");
+  await page.getByLabel("Password", { exact: true }).fill("pass1234");
   await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();
 }
 
@@ -49,7 +49,7 @@ test("a booking the API refuses is rolled back and its 409 message is shown", as
   await expect(bookings(page)).toHaveCount(0);
 });
 
-test("only staff can open the staff desk, and they can confirm a booking", async ({ page }) => {
+test("only staff can open the staff desk, and they can confirm and cancel a booking", async ({ page }) => {
   await page.goto("/login");
   await signIn(page, "student1");
   await expect(page).toHaveURL(/\/dashboard/);
@@ -62,5 +62,17 @@ test("only staff can open the staff desk, and they can confirm a booking", async
   await signIn(page, "staff1");
   await expect(page).toHaveURL(/\/staff/);
   await page.getByRole("button", { name: /^Confirm Student One/ }).click();
-  await expect(page.getByRole("list", { name: "All reservations" })).toContainText("confirmed");
+  const reservations = page.getByRole("list", { name: "All reservations" });
+  await expect(reservations).toContainText("confirmed");
+
+  await page.getByRole("button", { name: /^Cancel Student One/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Keep booking" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(reservations).toContainText("confirmed");
+
+  await page.getByRole("button", { name: /^Cancel Student One/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel booking" }).click();
+  await expect(reservations).toContainText("cancelled");
+  await page.getByRole("button", { name: /^confirmed/ }).click();
+  await expect(page.getByText("No reservations match.")).toBeVisible();
 });

@@ -19,6 +19,7 @@ export type Booking = {
   id: string;
   resourceId: string;
   resourceTitle: string;
+  category: string;
   venue: string;
   startsAt: string;
   studentId: string;

@@ -42,6 +42,7 @@ export function useCreateBooking() {
         id: `optimistic-${now}`,
         resourceId: event.id,
         resourceTitle: event.title,
+        category: event.category,
         venue: event.venue,
         startsAt: event.startsAt,
         studentId: "",

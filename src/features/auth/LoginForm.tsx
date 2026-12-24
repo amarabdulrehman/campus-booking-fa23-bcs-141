@@ -1,10 +1,15 @@
 "use client";
 
+import { Eye, EyeOff } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { getSession, signIn } from "next-auth/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { FieldError } from "@/components/FieldError";
 import { loginSchema } from "./schema";
+
+/** The accounts named in the exam paper. A tap fills in the form. */
+const TEST_ACCOUNTS = ["student1", "staff1"];
+const TEST_PASSWORD = "pass1234";
 
 /** Only paths on this site are followed, so a crafted link cannot send people elsewhere after sign-in. */
 function safePath(path: string | null): string | null {
@@ -17,6 +22,15 @@ export function LoginForm() {
   const callbackUrl = useSearchParams().get("callbackUrl");
   const [errors, setErrors] = useState<{ username?: string; password?: string; form?: string }>({});
   const [pending, setPending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
+
+  function fillIn(username: string) {
+    const fields = form.current?.elements;
+    (fields?.namedItem("username") as HTMLInputElement).value = username;
+    (fields?.namedItem("password") as HTMLInputElement).value = TEST_PASSWORD;
+    setErrors({});
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -52,9 +66,9 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+    <form ref={form} onSubmit={handleSubmit} noValidate className="mt-7 space-y-5">
       <div>
-        <label htmlFor="username" className="mb-1 block font-medium">
+        <label htmlFor="username" className="mb-1.5 block font-semibold">
           Username
         </label>
         <input
@@ -70,18 +84,28 @@ export function LoginForm() {
         <FieldError id="username-error">{errors.username}</FieldError>
       </div>
       <div>
-        <label htmlFor="password" className="mb-1 block font-medium">
+        <label htmlFor="password" className="mb-1.5 block font-semibold">
           Password
         </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          className="field"
-          autoComplete="current-password"
-          aria-invalid={!!errors.password}
-          aria-describedby="password-error"
-        />
+        <div className="relative">
+          <input
+            id="password"
+            name="password"
+            type={showPassword ? "text" : "password"}
+            className="field pr-12"
+            autoComplete="current-password"
+            aria-invalid={!!errors.password}
+            aria-describedby="password-error"
+          />
+          <button
+            type="button"
+            className="text-muted hover:text-ink absolute inset-y-0 right-0 grid w-11 cursor-pointer place-items-center rounded-lg"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            onClick={() => setShowPassword(!showPassword)}
+          >
+            {showPassword ? <EyeOff aria-hidden className="size-5" /> : <Eye aria-hidden className="size-5" />}
+          </button>
+        </div>
         <FieldError id="password-error">{errors.password}</FieldError>
       </div>
       {errors.form && (
@@ -89,9 +113,17 @@ export function LoginForm() {
           {errors.form}
         </p>
       )}
-      <button className="btn btn-primary w-full" disabled={pending}>
+      <button className="btn btn-primary min-h-12 w-full text-base" disabled={pending}>
         {pending ? "Signing in…" : "Sign in"}
       </button>
+      <div className="border-line flex flex-wrap items-center gap-2 border-t pt-5">
+        <p className="text-muted w-full">Exam test accounts, password {TEST_PASSWORD}:</p>
+        {TEST_ACCOUNTS.map((username) => (
+          <button key={username} type="button" className="btn btn-secondary px-4" onClick={() => fillIn(username)}>
+            {username}
+          </button>
+        ))}
+      </div>
     </form>
   );
 }

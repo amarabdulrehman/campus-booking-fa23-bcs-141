@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   outputFileTracingRoot: __dirname,
   poweredByHeader: false,
+  transpilePackages: ["@formkit/auto-animate"], // ships ES modules only, which Jest cannot load as they are
   async headers() {
     return [
       {

@@ -35,15 +35,17 @@ export default async function DashboardPage({ searchParams }: Props) {
 
   const { event } = await searchParams;
   return (
-    <>
-      <h1 className="text-4xl sm:text-5xl">My bookings</h1>
-      <p className="text-muted mt-2">Signed in as {session.user.name}</p>
-      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[22rem_1fr]">
-        <BookingForm initialEventId={typeof event === "string" ? event : undefined} />
+    <div className="page">
+      <h1 className="text-5xl tracking-[-0.03em] sm:text-7xl">My bookings</h1>
+      <p className="text-muted mt-3 text-lg">Signed in as {session.user.name}</p>
+      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[23rem_minmax(0,1fr)]">
+        <div className="lg:sticky lg:top-24">
+          <BookingForm initialEventId={typeof event === "string" ? event : undefined} />
+        </div>
         <section aria-label="Your reservations">
           <BookingList />
         </section>
       </div>
-    </>
+    </div>
   );
 }

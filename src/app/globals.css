@@ -1,25 +1,28 @@
 @import "tailwindcss";
 
 @theme {
-  --color-desk: #e9edf1;
+  --color-desk: #edf1ef;
   --color-paper: #ffffff;
-  --color-ink: #14212e;
-  --color-muted: #536372;
-  --color-line: #cbd4dc;
+  --color-ink: #11231f;
+  --color-muted: #4d605a;
+  --color-line: #cfd9d5;
   --color-pine: #0b5a49;
   --color-pine-dark: #084437;
+  --color-pine-deep: #052e27;
+  --color-gold: #ffc53d;
+  --color-gold-light: #ffd571;
   --color-danger: #a3231c;
   --color-danger-soft: #fdeceb;
 
-  /* Ticket stubs, one per kind of event */
-  --color-stub-talk: #ffd35c;
-  --color-stub-workshop: #93d8bd;
-  --color-stub-career: #a5cdf6;
-  --color-stub-community: #ffb49e;
-  --color-stub-showcase: #cbbcf3;
+  /* Booking status */
+  --color-status-pending: #ffd673;
+  --color-status-confirmed: #9be3c8;
+  --color-status-completed: #b9d7ff;
 
   --font-sans: var(--font-body), system-ui, sans-serif;
   --font-display: var(--font-heading), var(--font-body), sans-serif;
+
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
@@ -37,22 +40,46 @@
   }
   :focus-visible {
     outline: 3px solid var(--color-pine);
-    outline-offset: 2px;
+    outline-offset: 3px;
+  }
+  /* On dark areas a pine outline would vanish. */
+  .on-dark :focus-visible {
+    outline-color: var(--color-gold);
   }
 }
 
 @layer components {
+  .wrap,
+  .page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+  .page {
+    @apply py-8 sm:py-12;
+  }
+
   .btn {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-5 text-[0.95rem] font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-5 text-[0.95rem] font-semibold whitespace-nowrap transition duration-150 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-primary {
     @apply bg-pine hover:bg-pine-dark text-white;
   }
+  .btn-gold {
+    @apply bg-gold text-ink hover:bg-gold-light;
+  }
   .btn-secondary {
     @apply border-line bg-paper hover:border-ink border;
   }
+  .btn-on-dark {
+    @apply border border-white/35 text-white hover:border-white hover:bg-white/10;
+  }
   .btn-danger {
     @apply text-danger hover:border-danger border-line bg-paper border;
+  }
+  select.field {
+    @apply appearance-none truncate pr-10;
+    background: var(--color-paper)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%234d605a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 7.5 5 5 5-5'/%3E%3C/svg%3E")
+      right 0.75rem center no-repeat;
   }
   .field {
     @apply border-muted/60 bg-paper min-h-11 w-full rounded-lg border px-3 text-base aria-invalid:border-danger;
@@ -64,21 +91,128 @@
     @apply text-pine font-semibold underline decoration-1 underline-offset-4 hover:decoration-2;
   }
 
-  /* Paper ticket: half-circle notches are cut where the stub tears off. */
-  .ticket {
-    --stub: 7.5rem;
-    --notch: 0.6rem;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--stub);
-    border-radius: 1rem;
+  /* Each kind of event is printed in its own three inks: paper, ink and highlight. */
+  .tone-talk {
+    --tone: #ffc53d;
+    --tone-ink: #5c2f00;
+    --tone-light: #ffe6a8;
+  }
+  .tone-workshop {
+    --tone: #67d2ad;
+    --tone-ink: #07483a;
+    --tone-light: #c6f3e2;
+  }
+  .tone-career {
+    --tone: #8dbcff;
+    --tone-ink: #10336a;
+    --tone-light: #d9e8ff;
+  }
+  .tone-community {
+    --tone: #ff9276;
+    --tone-ink: #651708;
+    --tone-light: #ffd9ce;
+  }
+  .tone-showcase {
+    --tone: #b8a1f6;
+    --tone-ink: #331c70;
+    --tone-light: #e6defd;
+  }
+  .tone-spent {
+    --tone: #cfd9d5;
+    --tone-ink: #41534d;
+    --tone-light: #e6ecea;
+  }
+
+  /*
+   * Paper ticket. Half-circle notches are cut where the stub tears off:
+   * --stub is the size of the stub, on the right (ticket) or at the bottom (ticket-tall).
+   */
+  .ticket,
+  .ticket-tall {
+    --notch: 0.7rem;
+    border-radius: 1.1rem;
     overflow: hidden;
     background: var(--color-paper);
-    mask:
-      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
-      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
   }
-  .ticket-stub {
-    @apply border-ink/45 flex flex-col items-center justify-center border-l-2 border-dashed px-2 text-center;
+  .ticket {
+    --stub: 7.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--stub);
+    mask:
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  }
+  .ticket-tall {
+    --stub: 5.5rem;
+    display: grid;
+    grid-template-rows: 1fr var(--stub);
+    mask:
+      radial-gradient(circle var(--notch) at 0 calc(100% - var(--stub)), #0000 97%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% calc(100% - var(--stub)), #0000 97%, #000) right / 51% 100% no-repeat;
+  }
+  /* One long ticket in several parts: a quarter circle is cut from every corner that meets a seam. */
+  .ticket-strip > li {
+    --cut: 0.75rem;
+    mask:
+      radial-gradient(circle var(--tl, var(--cut)) at 0 0, #0000 97%, #000),
+      radial-gradient(circle var(--tr, var(--cut)) at 100% 0, #0000 97%, #000),
+      radial-gradient(circle var(--bl, var(--cut)) at 0 100%, #0000 97%, #000),
+      radial-gradient(circle var(--br, var(--cut)) at 100% 100%, #0000 97%, #000);
+    mask-composite: intersect;
+  }
+  .ticket-strip > li:first-child {
+    --tl: 0px;
+    --tr: 0px;
+    @variant md {
+      --tr: var(--cut);
+      --bl: 0px;
+    }
+  }
+  .ticket-strip > li:last-child {
+    --bl: 0px;
+    --br: 0px;
+    @variant md {
+      --bl: var(--cut);
+      --tr: 0px;
+    }
+  }
+
+  /* A mask also cuts off box-shadow, so the shadow is drawn by the wrapper. */
+  .ticket-shadow {
+    filter: drop-shadow(0 1px 1px rgb(5 46 39 / 0.1)) drop-shadow(0 8px 18px rgb(5 46 39 / 0.09));
+    transition:
+      transform 0.35s var(--ease-settle),
+      filter 0.35s var(--ease-settle);
+  }
+
+  /* Printed-paper grain over flat colour. */
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.1 -.35'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: soft-light;
+    opacity: 0.75;
+  }
+
+  /* Home page: five tickets dealt onto the table. */
+  .deck > li {
+    transform: translate(var(--x), var(--y)) rotate(var(--r));
+    transition: transform 0.45s var(--ease-settle);
+    animation: deal 0.7s var(--ease-settle) backwards;
+    animation-delay: calc(var(--i) * 70ms);
+  }
+  .deck > li:hover,
+  .deck > li:focus-within {
+    transform: translate(calc(var(--x) - 1.25rem), calc(var(--y) - 0.75rem)) rotate(calc(var(--r) * 0.4));
+  }
+}
+
+@keyframes deal {
+  from {
+    transform: translate(calc(var(--x) + 12rem), calc(var(--y) + 9rem)) rotate(24deg);
+    opacity: 0;
   }
 }
 
@@ -87,6 +221,7 @@
   ::before,
   ::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }

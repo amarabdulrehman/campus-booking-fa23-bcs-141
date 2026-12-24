@@ -21,10 +21,10 @@ export default async function StaffPage() {
   const bookings = await withCorrelation(await headers(), async () => listAllBookings(await requireAccessToken("staff")));
 
   return (
-    <>
-      <h1 className="text-4xl sm:text-5xl">Staff desk</h1>
-      <p className="text-muted mt-2">Confirm, complete or cancel reservations. A status can only move forward.</p>
+    <div className="page">
+      <h1 className="text-5xl tracking-[-0.03em] sm:text-7xl">Staff desk</h1>
+      <p className="text-muted mt-3 text-lg">Confirm, complete or cancel reservations. A status can only move forward.</p>
       <StaffBookings initialBookings={bookings} />
-    </>
+    </div>
   );
 }
