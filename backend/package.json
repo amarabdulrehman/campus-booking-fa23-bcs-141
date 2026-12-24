@@ -1,0 +1,23 @@
+{
+  "name": "campus-booking-api",
+  "version": "2.0.0",
+  "private": true,
+  "description": "CSC337 Campus Resource Booking Service API (Variant 1: Event / Reservation / 409 No seats left)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node scripts/seed.js",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "bcryptjs": "^3.0.3",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.23.1",
+    "pino": "^9.14.0"
+  }
+}
