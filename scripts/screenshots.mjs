@@ -84,6 +84,7 @@ await open(phone, "/resources", "14-mobile-events");
 await open(phone, "/resources/evt_207", "15-mobile-event");
 await signIn(phone, "student1", "/dashboard");
 await shot(phone, "16-mobile-dashboard");
+await open(visitor, "/api/health", "17-health-check");
 
 for (const [name, page] of Object.entries({ visitor, student, staff, phone })) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
