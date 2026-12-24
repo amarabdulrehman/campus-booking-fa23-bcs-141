@@ -4,8 +4,8 @@ const { conflict, invalid, notFound } = require('../errors');
 const { logger } = require('../logger');
 
 const select = (from) => `
-  SELECT b.id, b.resource_id AS "resourceId", r.title AS "resourceTitle", r.venue, r.starts_at AS "startsAt",
-         b.student_id AS "studentId", u.name AS "studentName", b.seats, b.status,
+  SELECT b.id, b.resource_id AS "resourceId", r.title AS "resourceTitle", r.category, r.venue,
+         r.starts_at AS "startsAt", b.student_id AS "studentId", u.name AS "studentName", b.seats, b.status,
          b.created_at AS "createdAt", b.updated_at AS "updatedAt"
   FROM ${from} b
   JOIN resources r ON r.id = b.resource_id

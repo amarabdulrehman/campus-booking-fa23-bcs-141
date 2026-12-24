@@ -3,8 +3,8 @@ const { correlation } = require('./middleware/correlation');
 const { notFound, errorHandler } = require('./middleware/errors');
 const db = require('./db');
 
-function createApp() {
-  const app = express();
+/** Adds the middleware and routes to an Express app. */
+function configure(app) {
   app.disable('x-powered-by');
   app.use(correlation);
   app.use(express.json({ limit: '10kb' }));
@@ -28,4 +28,4 @@ function createApp() {
   return app;
 }
 
-module.exports = { createApp };
+module.exports = { configure };

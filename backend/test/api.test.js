@@ -4,7 +4,8 @@ delete process.env.DATABASE_URL;
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const { createApp } = require('../src/app');
+const express = require('express');
+const { configure } = require('../src/configure');
 
 let server;
 let base;
@@ -26,7 +27,7 @@ const book = (token, resourceId, seats) => call('POST', '/api/v1/bookings', { to
 const seatsLeft = async (id) => (await call('GET', `/api/v1/resources/${id}`)).body.seatsAvailable;
 
 before(async () => {
-  server = createApp().listen(0);
+  server = configure(express()).listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
   base = `http://127.0.0.1:${server.address().port}`;
   for (const username of ['student1', 'student2', 'staff1']) {

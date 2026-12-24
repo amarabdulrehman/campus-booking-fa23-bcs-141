@@ -1,9 +1,10 @@
 // CSC337 Lab Final - Campus Resource Booking Service API
 // Amar Abdur Rehman - FA23-BCS-141 - Variant 1 (Event / Reservation / 409 "No seats left")
-const { createApp } = require('./src/app');
+const express = require('express');
+const { configure } = require('./src/configure');
 const { logger } = require('./src/logger');
 
-const app = createApp();
+const app = configure(express()); // created here because Vercel looks for Express in the entry file
 
 // Vercel imports the exported app and runs its own listener.
 if (require.main === module) {
