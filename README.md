@@ -27,6 +27,7 @@ Students find campus events and reserve seats. Staff confirm, complete or cancel
 | | Role checked again on the server | [`staff/page.tsx`](src/app/staff/page.tsx), [`api/staff/bookings`](src/app/api/staff/bookings/route.ts), [`session.ts`](src/lib/session.ts) |
 | Q3 | Component tests | [`BookingForm.test.tsx`](src/features/bookings/BookingForm.test.tsx), [`ResourceCard.test.tsx`](src/features/resources/ResourceCard.test.tsx) |
 | | Playwright end-to-end test | [`e2e/booking.spec.ts`](e2e/booking.spec.ts) |
+| | Also: accessibility and small-screen check of every page | [`e2e/accessibility.spec.ts`](e2e/accessibility.spec.ts) |
 | | Test output | [`evidence/tests.png`](evidence/tests.png) |
 | Q4 | Health check, 200 and 503 | [`api/health/route.ts`](src/app/api/health/route.ts) |
 | | pino logs with a correlation ID | [`logger.ts`](src/lib/logger.ts), [`correlation.ts`](src/lib/correlation.ts), [`evidence/logs.txt`](evidence/logs.txt) |
@@ -49,6 +50,14 @@ Browser ── Next.js on Vercel ─────────────── B
 - Taking seats and inserting the booking is one SQL statement, so two students cannot both get the last seat. [`api.test.js`](backend/test/api.test.js) races 8 requests for 2 seats to prove it.
 - The API has one route that is not in the exam table: `GET /api/v1/bookings` (staff only). Staff have to see bookings before they can change a status.
 
+## Design
+
+Every event is a ticket: the stub carries the seats left, and it tears off along the perforation. Each type of event has its own colour and pattern, drawn in code as SVG, so there are no image files to load.
+
+- Tailwind CSS with a small set of theme colours in [`globals.css`](src/app/globals.css), `lucide-react` icons and `@formkit/auto-animate` for list changes.
+- Two ideas come from [21st.dev](https://21st.dev) and were rewritten for this app: the ticket that leans towards the mouse ([admit-one-ticket](https://21st.dev/@larsen66/components/admit-one-ticket)) and seats drawn as dots ([dashboard-widget-2](https://21st.dev/@paceui/components/dashboard-widget-2)).
+- Every page is scanned against the WCAG A and AA rules with axe, at 1280 px and at 320 px wide. Motion stops for people who ask their device for less of it.
+
 ## Run it
 
 Needs Node.js 20 or newer. No database is needed: without `DATABASE_URL` the API starts its own in-memory Postgres with sample data.
@@ -65,7 +74,8 @@ npm run dev                  # site on http://localhost:3001, in a second termin
 | `npm test` | Jest and React Testing Library |
 | `npm run test:e2e` | Playwright. Starts its own API and site. First time: `npx playwright install chromium` |
 | `npm run test:api` | API contract tests |
-| `node scripts/capture-tests.mjs` | Runs all three and saves `evidence/tests.png` |
+| `node scripts/capture-tests.mjs` | Runs all three and draws their real output into `evidence/tests.png` |
+| `node scripts/screenshots.mjs <address>` | Books as `student1` on that site and saves `evidence/screenshots` |
 | `scripts/capture-logs.sh` | Sends the correlation ID request and saves `evidence/logs.txt` |
 
 ## Environment variables

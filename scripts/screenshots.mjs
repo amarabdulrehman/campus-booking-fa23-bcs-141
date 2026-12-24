@@ -13,7 +13,12 @@ const desktop = { viewport: { width: 1280, height: 860 } };
 const mobile = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 
 const shot = async (page, name) => {
-  await page.evaluate(() => document.fonts.ready);
+  // From the top, so the sticky header is in place, and once every animation has finished.
+  await page.evaluate(async () => {
+    scrollTo(0, 0);
+    await document.fonts.ready;
+  });
+  await page.waitForTimeout(700);
   await page.screenshot({ path: `${out}/${name}.png`, fullPage: true });
   console.log(name);
 };
@@ -24,7 +29,7 @@ const open = async (page, path, name) => {
 const signIn = async (page, username, path) => {
   await page.goto(`/login?callbackUrl=${encodeURIComponent(path)}`);
   await page.getByLabel("Username").fill(username);
-  await page.getByLabel("Password").fill("pass1234");
+  await page.getByLabel("Password", { exact: true }).fill("pass1234");
   await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL(`**${path}`);
   await page.waitForLoadState("networkidle");

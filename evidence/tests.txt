@@ -1,0 +1,63 @@
+$ npm test
+> campus-booking-fa23-bcs-141@1.0.0 test
+> jest
+
+ PASS  src/lib/correlation.test.ts
+ PASS  src/app/api/staff/bookings/route.test.ts
+ PASS  src/app/api/health/route.test.ts
+ PASS  src/features/resources/ResourceCard.test.tsx
+ PASS  src/features/bookings/BookingForm.test.tsx
+
+Test Suites: 5 passed, 5 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+Time:        1.789 s, estimated 2 s
+Ran all test suites.
+
+$ npm run test:e2e
+> campus-booking-fa23-bcs-141@1.0.0 test:e2e
+> playwright test
+
+[WebServer]  ⚠ metadataBase property in metadata export is not set for resolving social open graph or twitter images, using "http://localhost:3000". See https://nextjs.org/docs/app/api-reference/functions/generate-metadata#metadatabase
+
+Running 9 tests using 1 worker
+
+[WebServer]  ⚠ metadataBase property in metadata export is not set for resolving social open graph or twitter images, using "http://localhost:4101". See https://nextjs.org/docs/app/api-reference/functions/generate-metadata#metadatabase
+  ✓  1 [chromium] › e2e/accessibility.spec.ts:23:5 › desktop › public pages are accessible and fit the screen (6.5s)
+  ✓  2 [chromium] › e2e/accessibility.spec.ts:33:7 › desktop › student1's pages are accessible and fit the screen (2.2s)
+  ✓  3 [chromium] › e2e/accessibility.spec.ts:33:7 › desktop › staff1's pages are accessible and fit the screen (1.1s)
+  ✓  4 [chromium] › e2e/accessibility.spec.ts:23:5 › phone › public pages are accessible and fit the screen (5.8s)
+  ✓  5 [chromium] › e2e/accessibility.spec.ts:33:7 › phone › student1's pages are accessible and fit the screen (1.8s)
+  ✓  6 [chromium] › e2e/accessibility.spec.ts:33:7 › phone › staff1's pages are accessible and fit the screen (1.0s)
+  ✓  7 [chromium] › e2e/booking.spec.ts:11:1 › student1 logs in, creates a booking and sees it in the list (548ms)
+  ✓  8 [chromium] › e2e/booking.spec.ts:30:1 › a booking the API refuses is rolled back and its 409 message is shown (502ms)
+  ✓  9 [chromium] › e2e/booking.spec.ts:52:1 › only staff can open the staff desk, and they can confirm and cancel a booking (1.1s)
+
+  9 passed (34.3s)
+
+$ npm run test:api
+> campus-booking-fa23-bcs-141@1.0.0 test:api
+> npm --prefix backend test
+
+
+> campus-booking-api@2.0.0 test
+> node --test test/
+
+✔ login returns accessToken and a user with a role (1183.552416ms)
+✔ resources are public, paginated and searchable (6.495125ms)
+✔ a student books seats and sees the booking in /mine (7.096708ms)
+✔ 409 when there are not enough seats, 422 when the body is invalid (4.993834ms)
+✔ simultaneous bookings never oversell the last seats (8.894125ms)
+✔ roles are enforced (2.513834ms)
+✔ status only moves forward, and cancelling returns the seats once (8.404291ms)
+✔ the correlation id is echoed when safe and replaced when not (1.003542ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11086.150542
+
+Fri Dec 25 2026 02:16:38 GMT+0500 (Pakistan Standard Time)

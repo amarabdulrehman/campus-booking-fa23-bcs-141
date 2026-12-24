@@ -18,7 +18,7 @@ The question asked for every page: **how old may this data be, and is it the sam
 
 ## Choices that follow from this
 
-**Server Components by default.** Only files that need state, effects or browser APIs start with `"use client"`: the nav, the login form, the booking form and list, the staff buttons, the providers and the error pages.
+**Server Components by default.** Only files that need state, effects or browser APIs start with `"use client"`: the nav, the login form, the booking form and list, the staff desk, the landing page's mouse tilt, the providers and the error pages.
 
 **The nav reads the session in the browser.** Calling `auth()` in the root layout would make every page dynamic and silently switch off SSG and ISR.
 
