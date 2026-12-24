@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme {
+  --color-desk: #e9edf1;
+  --color-paper: #ffffff;
+  --color-ink: #14212e;
+  --color-muted: #536372;
+  --color-line: #cbd4dc;
+  --color-pine: #0b5a49;
+  --color-pine-dark: #084437;
+  --color-danger: #a3231c;
+  --color-danger-soft: #fdeceb;
+
+  /* Ticket stubs, one per kind of event */
+  --color-stub-talk: #ffd35c;
+  --color-stub-workshop: #93d8bd;
+  --color-stub-career: #a5cdf6;
+  --color-stub-community: #ffb49e;
+  --color-stub-showcase: #cbbcf3;
+
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-heading), var(--font-body), sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-desk text-ink font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-bold tracking-tight text-balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-pine);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-5 text-[0.95rem] font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-pine hover:bg-pine-dark text-white;
+  }
+  .btn-secondary {
+    @apply border-line bg-paper hover:border-ink border;
+  }
+  .btn-danger {
+    @apply text-danger hover:border-danger border-line bg-paper border;
+  }
+  .field {
+    @apply border-muted/60 bg-paper min-h-11 w-full rounded-lg border px-3 text-base aria-invalid:border-danger;
+  }
+  .panel {
+    @apply bg-paper rounded-2xl p-5 sm:p-6;
+  }
+  .link {
+    @apply text-pine font-semibold underline decoration-1 underline-offset-4 hover:decoration-2;
+  }
+
+  /* Paper ticket: half-circle notches are cut where the stub tears off. */
+  .ticket {
+    --stub: 7.5rem;
+    --notch: 0.6rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--stub);
+    border-radius: 1rem;
+    overflow: hidden;
+    background: var(--color-paper);
+    mask:
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  }
+  .ticket-stub {
+    @apply border-ink/45 flex flex-col items-center justify-center border-l-2 border-dashed px-2 text-center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
